@@ -1,6 +1,9 @@
-node_modules/
-dist/
+node_modules
+.next
+out
 .env
 .env.local
-playwright-report/
-test-results/
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
