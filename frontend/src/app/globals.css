@@ -1,0 +1,395 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+/* ===== Tokens (skill cult-style-ui) ===== */
+:root {
+  --radius: 0.625rem;
+  --canvas: #fafafa;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #e40014;
+  --border: #ebebeb;
+  --input: #e5e5e5;
+  --ring: #a1a1a1;
+  --code: #f7f7f7;
+  --fg-rgb: 10 10 10;
+
+  --elevation-soft-sm: 0 0 0 1px #0000000d, 0 1px 2px 0 #0000000a;
+  --elevation-soft: 0 0 0 1px #0000000f, 0 1px 2px -1px #0000000f, 0 2px 4px 0 #0000000a;
+  --elevation-soft-md: 0 0 0 1px #00000012, 0 2px 4px -1px #0000000f, 0 8px 16px -4px #00000014;
+}
+
+.dark {
+  --canvas: #0a0a0a;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #ededed;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #1e1e1e;
+  --muted-foreground: #a1a1a1;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff6467;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #737373;
+  --code: #111111;
+  --fg-rgb: 255 255 255;
+
+  --elevation-soft-sm: 0 0 0 1px #ffffff0d, 0 1px 2px 0 #00000059;
+  --elevation-soft: 0 0 0 1px #ffffff0f, 0 1px 2px -1px #00000066, 0 2px 4px 0 #0000004d;
+  --elevation-soft-md: 0 0 0 1px #ffffff14, 0 2px 4px -1px #00000073, 0 8px 16px -4px #00000066;
+}
+
+/* ===== Marca VLI =====
+   Base neutra da skill (acima). Da VLI entram as duas cores de destaque:
+   azul #0e74ba (ação principal, foco, seleção) e laranja #ef7a1d (destaques e alvo).
+   O laranja puro tem contraste baixo em fundo branco: em texto no tema claro use
+   brand-orange-ink (#c25a0c). Remova "theme-itaqui" do <html> para ficar 100% neutro. */
+.theme-itaqui {
+  --primary: #0e74ba;
+  --primary-foreground: #ffffff;
+  --ring: #0e74ba;
+  --highlight: #c25a0c;
+}
+.theme-itaqui.dark {
+  --primary: #1f86cf;
+  --ring: #3d9be0;
+  --highlight: #ef7a1d;
+}
+.theme-itaqui ::selection {
+  background: rgb(14 116 186 / 0.28);
+}
+
+@theme inline {
+  --color-brand-navy: #0a3d62;
+  --color-brand-blue: #0e74ba;
+  --color-brand-sky: #6fb6e8;
+  --color-brand-orange: #ef7a1d;
+  --color-brand-orange-ink: #c25a0c;
+  --color-highlight: var(--highlight, #c25a0c);
+  --color-canvas: var(--canvas);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-code: var(--code);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --shadow-soft-sm: var(--elevation-soft-sm);
+  --shadow-soft: var(--elevation-soft);
+  --shadow-soft-md: var(--elevation-soft-md);
+}
+
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(400%); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes drawer-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes feed-in {
+  from { transform: translateY(-6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@utility corner-squircle {
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
+  }
+}
+@utility font-pixel {
+  font-family: var(--font-pixel-face), var(--font-geist-mono), ui-monospace, monospace;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility animate-drawer {
+  animation: drawer-in 180ms cubic-bezier(0, 0, 0.2, 1);
+}
+@utility animate-feed {
+  animation: feed-in 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+@utility animate-scan {
+  animation: scan 5s linear infinite;
+}
+/* Esqueleto de carregamento: bloco neutro com um brilho que atravessa. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--fg-rgb) / 0.06), transparent);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+}
+@utility animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--canvas);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  ::selection {
+    background: rgb(var(--fg-rgb) / 0.16);
+  }
+}
+
+/* ===== Animação de login: radar → embarcação (marca) =====
+   Ciclo de 9s: varredura, trava no alvo, o círculo vira o formato do símbolo e o barco é revelado. */
+.rts {
+  --T: 9s;
+  --sky: 111 182 232;
+  --blue: 14 116 186;
+  --orange: 239 122 29;
+  position: relative;
+}
+.rts-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #0b2a44 0%, #061523 72%);
+  box-shadow: 0 0 0 1px rgb(var(--sky) / 0.25), 0 0 80px -16px rgb(var(--blue) / 0.55);
+  animation: rts-frame var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.rts-radar {
+  position: absolute;
+  inset: 0;
+  animation: rts-radar var(--T) ease-in-out infinite;
+}
+.rts-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle closest-side at 50% 50%, transparent 0 24.2%, rgb(var(--sky) / 0.22) 24.2% 25%),
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgb(var(--sky) / 0.16) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgb(var(--sky) / 0.16) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.rts-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 285deg, rgb(var(--blue) / 0) 285deg, rgb(var(--blue) / 0.5) 357deg, rgb(var(--sky) / 0.95) 360deg);
+  animation: rts-spin 3s linear infinite;
+}
+.rts-blip {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(var(--sky));
+  box-shadow: 0 0 10px rgb(var(--sky) / 0.9);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: rts-blip 3s linear infinite;
+}
+.rts-target {
+  position: absolute;
+  left: 83%;
+  top: 64%;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: rgb(var(--orange));
+  box-shadow: 0 0 0 4px rgb(var(--orange) / 0.35), 0 0 18px rgb(var(--orange));
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: rts-target var(--T) ease-out infinite;
+}
+.rts-brackets {
+  position: absolute;
+  left: 83%;
+  top: 64%;
+  width: 22%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: rts-brackets var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.rts-brackets i {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-color: rgb(var(--orange));
+  border-style: solid;
+  border-width: 0;
+}
+.rts-brackets i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+.rts-brackets i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+.rts-brackets i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.rts-brackets i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+.rts-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  clip-path: circle(0% at 83% 64%);
+  animation: rts-logo var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.rts-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: rts-sheen var(--T) ease-in-out infinite;
+}
+.rts-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1.5rem);
+  display: grid;
+  justify-items: center;
+}
+.rts-caption > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.rts-caption > span:nth-child(1) { animation: rts-c1 var(--T) linear infinite; }
+.rts-caption > span:nth-child(2) { animation: rts-c2 var(--T) linear infinite; }
+.rts-caption > span:nth-child(3) { animation: rts-c3 var(--T) linear infinite; }
+
+@keyframes rts-spin { to { transform: rotate(360deg); } }
+@keyframes rts-frame {
+  0%, 36% { border-radius: 50%; }
+  48%, 84% { border-radius: 0 22% 0 22%; box-shadow: 0 0 0 1px rgb(111 182 232 / 0.12), 0 24px 70px -24px rgb(14 116 186 / 0.7); }
+  96%, 100% { border-radius: 50%; }
+}
+@keyframes rts-radar {
+  0%, 34% { opacity: 1; transform: scale(1); }
+  46%, 86% { opacity: 0; transform: scale(0.72); }
+  96%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rts-blip {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+  8% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes rts-target {
+  0%, 22% { opacity: 0; }
+  25% { opacity: 1; box-shadow: 0 0 0 14px rgb(239 122 29 / 0), 0 0 18px rgb(239 122 29); }
+  30%, 40% { opacity: 1; box-shadow: 0 0 0 4px rgb(239 122 29 / 0.35), 0 0 18px rgb(239 122 29); }
+  44%, 100% { opacity: 0; }
+}
+@keyframes rts-brackets {
+  0%, 22% { opacity: 0; scale: 2.2; }
+  29% { opacity: 1; scale: 1; }
+  34% { opacity: 1; scale: 0.82; }
+  38% { opacity: 1; scale: 1; }
+  47% { opacity: 0; scale: 5.5; }
+  100% { opacity: 0; scale: 5.5; }
+}
+@keyframes rts-logo {
+  0%, 40% { opacity: 0; clip-path: circle(0% at 83% 64%); transform: scale(1.12); }
+  42% { opacity: 1; }
+  54% { clip-path: circle(150% at 83% 64%); transform: scale(1.04); }
+  84% { opacity: 1; clip-path: circle(150% at 83% 64%); transform: scale(1.04); }
+  94%, 100% { opacity: 0; clip-path: circle(0% at 83% 64%); transform: scale(1.05); }
+}
+@keyframes rts-sheen {
+  0%, 58% { transform: translateX(-130%); }
+  70%, 100% { transform: translateX(130%); }
+}
+@keyframes rts-c1 { 0%, 23% { opacity: 1; } 26%, 93% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes rts-c2 { 0%, 24% { opacity: 0; } 27%, 43% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes rts-c3 { 0%, 46% { opacity: 0; } 50%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rts .rts-frame,
+  .rts .rts-radar,
+  .rts .rts-sweep,
+  .rts .rts-blip,
+  .rts .rts-target,
+  .rts .rts-brackets,
+  .rts .rts-logo,
+  .rts .rts-sheen,
+  .rts .rts-caption > span {
+    animation: none !important;
+  }
+  .rts .rts-frame { border-radius: 0 22% 0 22%; }
+  .rts .rts-radar, .rts .rts-brackets, .rts .rts-caption > span { opacity: 0; }
+  .rts .rts-logo { opacity: 1; clip-path: none; transform: scale(1.04); }
+  .rts .rts-caption > span:nth-child(3) { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

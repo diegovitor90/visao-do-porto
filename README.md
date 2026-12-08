@@ -3,13 +3,13 @@
 MVP acadêmico de apoio à segurança portuária. O FastAPI analisa imagens e
 vídeos, acompanha pessoas e EPIs, avalia zonas e gera eventos com evidências.
 O Spring Boot mantém zonas e regras, recebe eventos e registra a revisão.
-O frontend React/Vite oferece a demonstração de análise por imagem.
+O frontend Next.js reúne a operação do porto (acesso, alertas, EPI) e mostra a análise e os eventos da visão.
 
 | Componente | Fluxo disponível | Evidência |
 | --- | --- | --- |
 | FastAPI | Imagens, YOLO11n, YOLO26s, ByteTrack, regras, arquivo de vídeo, webcam e RTSP | Suíte pytest e [medições CPU](docs/AVALIACAO_VC.md) |
 | Spring Boot | Trabalhadores, capacitações, encaminhamento de imagens, cadastro de zonas, eventos e revisão | JUnit 5 e MockMvc |
-| Frontend | Painel e upload via proxy Vite | Build local e verificação do proxy |
+| Frontend | Next.js: operação do porto, análise por imagem, eventos da visão e revisão | `npm run build` e roteiro em [docs/02-FRONTEND.md](docs/02-FRONTEND.md) |
 
 [Estado T01 a T18](docs/ACOMPANHAMENTO_VC.md) ·
 [Contrato IA–backend](docs/contrato-ia-backend.md) ·
@@ -19,8 +19,8 @@ O frontend React/Vite oferece a demonstração de análise por imagem.
 [Limitações e pendências](docs/LIMITACOES_VC.md)
 
 ```text
-Frontend → proxy Vite → FastAPI                       (padrão)
-Frontend → proxy Vite → Spring Boot → FastAPI         (via VISION_API_TARGET)
+Frontend (Next.js) → /api/b → FastAPI                 (análise de imagem, evidências)
+Frontend (Next.js) → /api/b → Spring Boot             (trabalhadores, eventos, revisão)
 Imagem/vídeo → FastAPI → modelos → eventos/evidências → SQLite → Spring Boot
 FastAPI ← zonas e regras ← Spring Boot
 Cliente administrativo → Spring Boot → JPA / H2
@@ -55,26 +55,39 @@ Reutilize a `.venv` quando já estiver preparada. De outro diretório, inclua
 `http://127.0.0.1:8000/docs`. Com os pesos locais, execute o teste real separado
 com `.\.venv\Scripts\python.exe -m pytest -q -m slow integracao`.
 
-**Frontend** com Node.js 20.19+ ou 22.12+. O build foi verificado em Node 20.20.2.
+**Frontend** (Next.js 15, React 19, Tailwind 4) com Node.js 20.9+.
 
 ```powershell
 cd frontend
-npm ci
-npm run build
-$env:VISION_API_TARGET = 'http://127.0.0.1:8080'
-npm run dev -- --host 127.0.0.1
+copy .env.example .env.local
+npm install
+npm run dev
 ```
 
-Abra `http://127.0.0.1:5173`. O `frontend/.env.example` aponta para o Spring
-em `127.0.0.1:8080`. Para usar o FastAPI diretamente, configure
-`VISION_API_TARGET=http://127.0.0.1:8000` ou use o padrão do Vite sem a variável.
-Reinicie o Vite após trocar o destino.
+Abra `http://localhost:3000` (use `localhost`, não `127.0.0.1`) e entre com
+`SA0001` / `Itaqui@2026` / código `123456`. Sem nada no `.env.local`, todas as
+telas usam dados de teste. Para ligar os backends, preencha no `.env.local`:
 
-O ajuste local T16 traduz `vest` como **Colete**, `no_helmet` como **Sem capacete**
-e `no_vest` como **Sem colete**. O alias `safety_vest` também aparece como
-**Colete**. O build e os nove testes Playwright ativos passaram antes e depois
-do ajuste. A validação no navegador confirmou os dois destinos do proxy.
-[Resultados da T16](docs/ACOMPANHAMENTO_VC.md).
+```ini
+SPRING_API_URL=http://127.0.0.1:8080/api
+VISION_API_URL=http://127.0.0.1:8100/api/v1
+```
+
+Se o EPI Vision (`backend/epi-vision`) também estiver rodando, suba o FastAPI na
+porta **8100** (a 8000 é do `epi_ppe`) e rode o Spring com
+`$env:VISION_API_URL='http://127.0.0.1:8100'`.
+
+O que usa o backend deste repositório:
+- **Análise de imagem**: modo EPI (`/vision/analyze/ppe`) ou Pessoas (`/vision/analyze`),
+  com os rótulos traduzidos (Colete, Capacete, Sem capacete, Sem colete).
+- **EPI → Eventos da câmera**: eventos do pipeline guardados no Spring
+  (`/api/v1/eventos`), com revisão (confirmar, descartar com motivo, indeterminado)
+  e foto da evidência vinda do FastAPI.
+- **Pessoas**: trabalhadores e capacitações do Spring.
+
+Guia completo do front, perfis de acesso, EPI Vision e problemas comuns em
+[docs/README.md](docs/README.md). O front Vite anterior continua no histórico do Git
+(commit `445aa16`).
 
 ## Pesos e configuração
 
