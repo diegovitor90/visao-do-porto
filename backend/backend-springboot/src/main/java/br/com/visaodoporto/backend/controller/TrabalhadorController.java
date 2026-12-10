@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.visaodoporto.backend.dto.TrabalhadorAtivoRequest;
 import br.com.visaodoporto.backend.dto.TrabalhadorRequest;
 import br.com.visaodoporto.backend.entity.Trabalhador;
 import br.com.visaodoporto.backend.service.TrabalhadorService;
@@ -56,6 +58,20 @@ public class TrabalhadorController {
     public Trabalhador buscar(@PathVariable UUID id) {
         try {
             return service.buscarPorId(id);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, ex.getMessage()
+            );
+        }
+    }
+
+    /** Ativa ou desativa o trabalhador (usado pelo front Next.js, tela Pessoas). */
+    @PatchMapping("/{id}/ativo")
+    public Trabalhador alterarAtivo(
+            @PathVariable UUID id,
+            @Valid @RequestBody TrabalhadorAtivoRequest request) {
+        try {
+            return service.alterarAtivo(id, request.ativo());
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, ex.getMessage()

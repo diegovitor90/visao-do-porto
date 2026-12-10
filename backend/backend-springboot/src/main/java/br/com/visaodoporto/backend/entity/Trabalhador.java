@@ -62,4 +62,9 @@ public class Trabalhador {
     public boolean isAtivo() {
         return ativo;
     }
+
+    /** Ativa ou desativa o trabalhador. Inativo não recebe novas capacitações. */
+    public void alterarAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
 }

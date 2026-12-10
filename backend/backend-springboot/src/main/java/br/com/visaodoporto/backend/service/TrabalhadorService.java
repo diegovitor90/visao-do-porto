@@ -31,6 +31,14 @@ public class TrabalhadorService {
 
     public List<Trabalhador> listar() { return repository.findAll(); }
 
+    /** Ativa ou desativa. Repetir o mesmo valor não é erro (operação idempotente). */
+    @Transactional
+    public Trabalhador alterarAtivo(UUID id, boolean ativo) {
+        Trabalhador trabalhador = buscarPorId(id);
+        trabalhador.alterarAtivo(ativo);
+        return repository.save(trabalhador);
+    }
+
     public Trabalhador buscarPorId(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Trabalhador não encontrado."));
