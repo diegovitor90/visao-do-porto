@@ -30,6 +30,14 @@ public class Trabalhador {
     @Column(nullable = false)
     private boolean ativo = true;
 
+    /** Opcional. Texto livre, por exemplo "Operador de guindaste". */
+    @Column(length = 100)
+    private String cargo;
+
+    /** Opcional. Código do setor ou área, por exemplo "BERCO-102". */
+    @Column(length = 100)
+    private String setor;
+
     protected Trabalhador() {
     }
 
@@ -38,9 +46,21 @@ public class Trabalhador {
             String matricula,
             String empresa) {
 
+        this(nome, matricula, empresa, null, null);
+    }
+
+    public Trabalhador(
+            String nome,
+            String matricula,
+            String empresa,
+            String cargo,
+            String setor) {
+
         this.nome = nome;
         this.matricula = matricula;
         this.empresa = empresa;
+        this.cargo = cargo;
+        this.setor = setor;
     }
 
     public UUID getId() {
@@ -57,6 +77,14 @@ public class Trabalhador {
 
     public String getEmpresa() {
         return empresa;
+    }
+
+    public String getCargo() {
+        return cargo;
+    }
+
+    public String getSetor() {
+        return setor;
     }
 
     public boolean isAtivo() {

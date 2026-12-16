@@ -40,7 +40,9 @@ public class TrabalhadorController {
             return service.cadastrar(
                 request.nome(),
                 request.matricula(),
-                request.empresa()
+                request.empresa(),
+                request.cargo(),
+                request.setor()
             );
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(

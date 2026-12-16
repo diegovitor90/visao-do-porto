@@ -77,4 +77,20 @@ class TrabalhadorServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.alterarAtivo(id, false));
         verify(repository, never()).save(any());
     }
+
+    @Test
+    void deveCadastrarComCargoESetorOpcionais() {
+        when(repository.save(any(Trabalhador.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Trabalhador comCargo = service.cadastrar(
+            "João Silva", "PORTO-002", "Operadora Portuária A", " Conferente ", "  ");
+
+        assertEquals("Conferente", comCargo.getCargo());
+        assertNull(comCargo.getSetor());
+
+        Trabalhador semCampos = service.cadastrar("Maria Souza", "PORTO-003", "Operadora Portuária A");
+        assertNull(semCampos.getCargo());
+        assertNull(semCampos.getSetor());
+    }
 }
