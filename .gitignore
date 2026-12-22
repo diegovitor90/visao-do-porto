@@ -286,3 +286,18 @@ avaliacao_saida/
 *.mkv
 *.webm
 /Microsoft/Windows/PowerShell/ModuleAnalysisCache
+
+# Visão do Porto (front Next.js, EPI Vision, segredos)
+.env
+.env.*
+!.env.example
+**/.local/
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+*.pt
+*.onnx
+*.db
+evidencias/
+target/

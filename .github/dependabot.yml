@@ -1,0 +1,15 @@
+# Avisos e PRs automáticos de atualização de segurança das dependências.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: maven
+    directory: /backend/backend-springboot
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: /backend/vision-api
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
