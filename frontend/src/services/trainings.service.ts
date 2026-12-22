@@ -29,6 +29,18 @@ const toTraining = (c: CapacitacaoOut): Training => ({
   verifiedBy: c.verificadaPor,
 });
 
+/** Situação de uma capacitação, calculada pelo Spring (fonte única da regra). */
+export type TrainingStatus = "valida" | "vencida" | "nao_verificada" | "ausente";
+
+interface ConsultaOut {
+  trabalhadorId: string;
+  codigo: string;
+  dataReferencia: string;
+  fuso: string;
+  situacao: "VALIDA" | "VENCIDA" | "NAO_VERIFICADA" | "AUSENTE";
+  autorizacaoAcesso: string;
+  registros: CapacitacaoOut[];
+}
 export const trainingsService = {
   async list(personId: string): Promise<Training[]> {
     if (!isReal("spring")) return mock(trainingsMock.filter((t) => t.personId === personId));
@@ -50,6 +62,21 @@ export const trainingsService = {
       }),
     });
     return toTraining(out);
+  },
+    async situation(personId: string, code: string): Promise<{ status: TrainingStatus; referenceDate: string; timezone: string }> {
+    if (!isReal("spring")) {
+      // Sem Spring: mesma regra, calculada nos dados de teste.
+      const regs = trainingsMock.filter((t) => t.personId === personId && t.code === code);
+      const status: TrainingStatus = regs.length === 0 ? "ausente"
+        : regs.some((t) => trainingSituation(t) === "valida") ? "valida"
+        : regs.some((t) => !t.verified) ? "nao_verificada" : "vencida";
+      return mock({ status, referenceDate: new Date().toISOString().slice(0, 10), timezone: "America/Sao_Paulo" });
+    }
+    const out = await call<ConsultaOut>(
+      "spring",
+      `/trabalhadores/${encodeURIComponent(personId)}/capacitacoes/${encodeURIComponent(code)}/situacao`,
+    );
+    return { status: out.situacao.toLowerCase() as TrainingStatus, referenceDate: out.dataReferencia, timezone: out.fuso };
   },
 };
 
