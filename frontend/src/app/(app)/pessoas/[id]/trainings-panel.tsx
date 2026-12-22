@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import type { Training } from "@/types/domain";
-import { trainingsService, trainingSituation } from "@/services/trainings.service";
+import { trainingsService, trainingSituation, type TrainingStatus } from "@/services/trainings.service";
 import { useSession } from "@/components/shell/session-provider";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, FormMessage, Input } from "@/components/ui/form";
@@ -15,6 +15,7 @@ const SIT = {
   valida: { label: "Válida", tone: "text-emerald-700 dark:text-emerald-400" },
   vencida: { label: "Vencida", tone: "text-rose-700 dark:text-rose-400" },
   nao_verificada: { label: "Não verificada", tone: "text-amber-700 dark:text-amber-400" },
+  ausente: { label: "Ausente", tone: "text-muted-foreground" },
 } as const;
 
 /** Capacitações do trabalhador (Spring Boot). A validade entra na decisão de acesso futuramente. */
@@ -22,6 +23,19 @@ export function TrainingsPanel({ personId, initial }: { personId: string; initia
   const { actor, can } = useSession();
   const [list, setList] = useState(initial);
   const [open, setOpen] = useState(false);
+    // Situação por código (NR-35, NR-10...) vinda do Spring.
+  const [sit, setSit] = useState<Record<string, TrainingStatus>>({});
+
+  useEffect(() => {
+    let ativo = true;
+    for (const code of new Set(initial.map((t) => t.code))) {
+      trainingsService
+        .situation(personId, code)
+        .then((r) => { if (ativo) setSit((m) => ({ ...m, [code]: r.status })); })
+        .catch(() => {}); // Se o Spring falhar, a tela usa o cálculo local.
+    }
+    return () => { ativo = false; };
+  }, [personId, initial]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -42,6 +56,7 @@ export function TrainingsPanel({ personId, initial }: { personId: string; initia
       const verified = fd.get("verified") === "on";
       const t = await trainingsService.create(personId, { code, name, doneOn, validUntil, source, verified, verifiedBy: verified ? actor.id : null }, actor);
       setList((l) => [t, ...l]);
+      trainingsService.situation(personId, t.code).then((r) => setSit((m) => ({ ...m, [t.code]: r.status }))).catch(() => {});
       setOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao salvar.");
