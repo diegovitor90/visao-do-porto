@@ -17,6 +17,7 @@ export const BACKENDS = {
   incident: { env: "EPI_INCIDENT_URL", label: "Incidentes (epi_incident)", example: "http://127.0.0.1:8004/api/v1" },
   alerts: { env: "EPI_ALERTS_URL", label: "Alertas (epi_alerts)", example: "http://127.0.0.1:8005/api/v1" },
   tracker: { env: "EPI_TRACKER_URL", label: "Rastreadores e câmeras (epi_tracker)", example: "http://127.0.0.1:8010/api/v1" },
+  camera: { env: "EPI_CAMERA_URL", label: "Câmera do navegador (epi_integration)", example: "http://127.0.0.1:8007/api/v1" },
 } as const;
 
 export type BackendName = keyof typeof BACKENDS;
