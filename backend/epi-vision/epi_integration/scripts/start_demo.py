@@ -4,7 +4,7 @@ start_demo.py — sobe TODOS os serviços da demonstração com um comando e os
 encerra todos com Ctrl+C (sem deixar porta presa).
 
 Portas fixas: vision 8000 · identity 8001 · fusion 8002 · rules 8003 ·
-incident 8004 · alerts 8005 · tracker 8010.
+incident 8004 · alerts 8005 · camera 8007 · tracker 8010.
 
 Cadastra um funcionário de demonstração no Identity (identidade MOCK — não é
 reconhecimento facial real), atribui capacete e colete a ele no tracker e
@@ -62,14 +62,14 @@ def stop_all(*_args) -> None:
     print("\nServiços encerrados.")
 
 
-def start(name: str, env: dict, log_dir: Path) -> None:
+def start(name: str, env: dict, log_dir: Path, module: str = "app.main:app") -> None:
     folder, port = SERVICES[name]
     log = open(log_dir / f"{name}.log", "w")
     e = os.environ.copy()
     e["PYTHONPATH"] = str(ROOT / folder)
     e.update(env)
     procs.append(subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port),
+        [sys.executable, "-m", "uvicorn", module, "--host", "127.0.0.1", "--port", str(port),
          "--log-level", "warning", "--loop", "asyncio"],
         cwd=str(ROOT / folder), env=e, stdout=log, stderr=subprocess.STDOUT,
     ))
@@ -86,6 +86,20 @@ def wait_healthy(name: str, timeout: float = 90.0) -> None:
             pass
         time.sleep(0.3)
     raise RuntimeError(f"'{name}' não respondeu em {timeout:.0f}s — veja o log em demo_logs/{name}.log")
+
+
+def warm_up_camera() -> None:
+    """Passa um quadro vazio pelo fluxo: a 1ª inferência carrega o YOLO (10 s ou mais) e estouraria
+    o limite de 10 s do front. Sem ninguém na imagem, não gera observação nem incidente."""
+    import base64  # noqa: PLC0415
+
+    import cv2  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+
+    _, jpeg = cv2.imencode(".jpg", np.full((480, 640, 3), 128, np.uint8))
+    httpx.post(f"http://127.0.0.1:{SERVICES['camera'][1]}/api/v1/frames", timeout=60.0, json={
+        "camera_id": "AQUECIMENTO", "image_base64": base64.b64encode(jpeg.tobytes()).decode(),
+    }).raise_for_status()
 
 
 # Câmeras da demonstração (cadastro no Tracker; a tela Câmeras lê de lá).
@@ -207,6 +221,16 @@ def main() -> int:
         ident.enroll(employee_id=emp["id"], seed=emp["employee_code"])
         code = emp["employee_code"]
         seed_tracker(code, seed_demo_cameras=first_run)
+        # Câmera pelo front (tela Ao vivo > Webcam). Sobe por último: precisa do código do funcionário de demonstração.
+        SERVICES["camera"] = ("epi_integration", 8007)
+        start("camera", {
+            "EPI_JWT_SECRET": secret, "EPI_PIPELINE_DEMO_EMPLOYEE_SEED": code, "EPI_PIPELINE_OPERATION": "GERAL",
+            "EPI_PIPELINE_BLIND_REGIONS": "feet,hands", "EPI_PIPELINE_SEND_EVIDENCE": str(args.evidence).lower(),
+            "EPI_PIPELINE_INCIDENT_SERVICE_KEY": os.environ.get("INC_SERVICE_KEY", "") if args.evidence else "",
+        }, log_dir, module="app.camera_main:app")
+        wait_healthy("camera")
+        warm_up_camera()
+        print(f"  ok  camera    :{SERVICES['camera'][1]}  (front: Ao vivo > Usar webcam)")
         print(f"  câmeras: {'cadastro criado com as de exemplo' if first_run else 'cadastro existente mantido'} em {cameras_path}")
     except Exception as exc:  # noqa: BLE001
         print(f"\nERRO ao preparar a demonstração: {exc}")

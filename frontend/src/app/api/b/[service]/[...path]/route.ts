@@ -27,6 +27,7 @@ const READ: Record<BackendName, Permission[]> = {
   incident: ["epi:view", "self:view"],
   alerts: ["epi:view"],
   tracker: ["epi:view", "live:view", "cameras:edit"],
+  camera: ["live:view"],
 };
 const WRITE: Record<BackendName, Permission[]> = {
   spring: ["people:edit"],
@@ -39,6 +40,7 @@ const WRITE: Record<BackendName, Permission[]> = {
   incident: ["epi:handle"],
   alerts: ["epi:handle"],
   tracker: ["cameras:edit", "epi:handle"],
+  camera: ["live:view"],
 };
 const MAX_BODY = 6 * 1024 * 1024;
 

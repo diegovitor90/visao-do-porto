@@ -26,11 +26,16 @@ def mint_token(subject: str = "epi-integration", role: str = "SECURITY_MANAGER")
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
+def _bearer(request):
+    """Um token novo por chamada: ele vence em 30 min e a câmera fica ligada por horas."""
+    request.headers["Authorization"] = f"Bearer {mint_token()}"
+    return request
+
+
 class IdentityClient(ServiceClient):
     def __init__(self, base_url: str, timeout: float = 5.0) -> None:
         super().__init__(base_url, timeout)
-        token = mint_token()
-        self._client.headers["Authorization"] = f"Bearer {token}"
+        self._client.auth = _bearer
 
     def create_employee(self, registration: str, name: str, sector: str = "PATIO_CARGA",
                          role_title: str = "OPERADOR") -> dict:

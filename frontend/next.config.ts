@@ -7,6 +7,7 @@ const BACKEND_ENV: Record<string, string> = {
   spring: "SPRING_API_URL", vision: "VISION_API_URL", auth: "EPI_AUTH_URL", ppe: "EPI_PPE_URL",
   identity: "EPI_IDENTITY_URL", fusion: "EPI_FUSION_URL", rules: "EPI_RULES_URL",
   incident: "EPI_INCIDENT_URL", alerts: "EPI_ALERTS_URL", tracker: "EPI_TRACKER_URL",
+  camera: "EPI_CAMERA_URL",
 };
 const realBackends = Object.entries(BACKEND_ENV).filter(([, env]) => !!process.env[env]).map(([name]) => name).join(",");
 

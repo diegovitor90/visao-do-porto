@@ -1,0 +1,14 @@
+# Dependências para rodar scripts/start_demo.py com YOLO (todos os serviços no mesmo ambiente).
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.6
+pydantic-settings>=2.1
+httpx>=0.27
+pyjwt>=2.8
+sqlalchemy>=2.0
+aiosqlite>=0.19
+greenlet>=3.0
+cryptography>=42
+numpy>=1.26
+opencv-python>=4.9
+ultralytics>=8.2
